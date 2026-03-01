@@ -1,0 +1,9 @@
+{
+  "name": "quick_model",
+  "state_schema": "snake_q_v2_space_bucket_starve",
+  "saved_at": "2026-02-27 22:15:12",
+  "q_states": 539,
+  "trainer": "train_model.py",
+  "episodes": 8000,
+  "max_steps_per_ep": 1200
+}

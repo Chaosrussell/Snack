@@ -1,0 +1,9 @@
+{
+  "name": "smoke_quick",
+  "state_schema": "snake_q_v2_space_bucket_starve",
+  "saved_at": "2026-02-27 21:38:45",
+  "q_states": 41,
+  "trainer": "train_model.py",
+  "episodes": 10,
+  "max_steps_per_ep": 100
+}

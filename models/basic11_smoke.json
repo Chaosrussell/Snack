@@ -1,0 +1,9 @@
+{
+  "name": "basic11_smoke",
+  "state_schema": "snake_q_v1_basic11",
+  "saved_at": "2026-03-01 20:16:36",
+  "q_states": 43,
+  "trainer": "train_model.py",
+  "episodes": 10,
+  "max_steps_per_ep": 200
+}
