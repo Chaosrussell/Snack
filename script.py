@@ -228,12 +228,12 @@ class QLearner:
 class SnakeGameGUI:
     def __init__(self, root):
         self.root = root
-        self.root.title("贪吃蛇（菜单 + AI演示）")
+        self.root.title("Snake (Menu + AI Demo)")
         self.root.configure(bg=BG_COLOR)
 
         self.selected_model_var = tk.StringVar(value="")
-        self.status_var = tk.StringVar(value="请在菜单中选择模式")
-        self.current_model_name = "未应用模型"
+        self.status_var = tk.StringVar(value="Please select a mode from the menu")
+        self.current_model_name = "No model loaded"
         self.current_model_schema = STATE_SCHEMA_ID
         self.speed_scale = 1.0
         self.base_tick_ms = TICK_MS
@@ -301,13 +301,13 @@ class SnakeGameGUI:
     def _check_model_schema(self, model_name):
         meta = self._read_model_meta(model_name)
         if not meta:
-            return True, "缺少元信息，默认按当前schema处理", STATE_SCHEMA_ID
+            return True, "Missing metadata. Using current schema by default.", STATE_SCHEMA_ID
         schema = meta.get("state_schema")
         if schema == STATE_SCHEMA_ID:
-            return True, "模型校验通过", schema
+            return True, "Model schema check passed", schema
         if schema in LEGACY_SCHEMA_IDS:
-            return True, f"检测到旧版schema({schema})，将以兼容模式运行", schema
-        return False, f"模型schema不匹配：{schema}", schema
+            return True, f"Legacy schema detected ({schema}). Running in compatibility mode.", schema
+        return False, f"Model schema mismatch: {schema}", schema
 
     def _state_for_model(self, s):
         if self.current_model_schema in LEGACY_SCHEMA_IDS:
@@ -347,10 +347,10 @@ class SnakeGameGUI:
 
     def _build_menu(self):
         self.menu_frame = tk.Frame(self.root, bg=BG_COLOR)
-        tk.Label(self.menu_frame, text="贪吃蛇", fg=TEXT_COLOR, bg=BG_COLOR, font=("Arial", 26, "bold")).pack(pady=(18, 8))
+        tk.Label(self.menu_frame, text="Snake", fg=TEXT_COLOR, bg=BG_COLOR, font=("Arial", 26, "bold")).pack(pady=(18, 8))
         tk.Label(
             self.menu_frame,
-            text="请选择模式：手动游玩 / AI演示\nAI演示需先应用模型",
+            text="Choose a mode: Manual / AI Demo\nLoad a model before starting AI Demo",
             fg=TEXT_COLOR,
             bg=BG_COLOR,
             font=("Arial", 12),
@@ -369,29 +369,29 @@ class SnakeGameGUI:
             highlightthickness=0
         )
         self.model_menu.grid(row=0, column=0, padx=4, pady=4)
-        self._styled_button(ctrl, "刷新模型", self.refresh_model_list).grid(row=0, column=1, padx=4, pady=4)
-        self._styled_button(ctrl, "应用模型", self.load_model).grid(row=0, column=2, padx=4, pady=4)
+        self._styled_button(ctrl, "Refresh Models", self.refresh_model_list).grid(row=0, column=1, padx=4, pady=4)
+        self._styled_button(ctrl, "Load Model", self.load_model).grid(row=0, column=2, padx=4, pady=4)
 
         speed_ctrl = tk.Frame(self.menu_frame, bg=BG_COLOR)
         speed_ctrl.pack(pady=(8, 4))
-        self._styled_button(speed_ctrl, "菜单减速", lambda: self.set_speed(self.speed_scale / 1.25), width=10).pack(side="left", padx=4)
-        self._styled_button(speed_ctrl, "菜单加速", lambda: self.set_speed(self.speed_scale * 1.25), width=10).pack(side="left", padx=4)
+        self._styled_button(speed_ctrl, "Slower", lambda: self.set_speed(self.speed_scale / 1.25), width=10).pack(side="left", padx=4)
+        self._styled_button(speed_ctrl, "Faster", lambda: self.set_speed(self.speed_scale * 1.25), width=10).pack(side="left", padx=4)
 
-        self._styled_button(self.menu_frame, "开始手动模式", lambda: self.start_game(False), width=22).pack(pady=(10, 4))
-        self._styled_button(self.menu_frame, "开始AI演示", lambda: self.start_game(True), width=22).pack(pady=4)
+        self._styled_button(self.menu_frame, "Start Manual Mode", lambda: self.start_game(False), width=22).pack(pady=(10, 4))
+        self._styled_button(self.menu_frame, "Start AI Demo", lambda: self.start_game(True), width=22).pack(pady=4)
 
     def set_status(self, extra=""):
         if self.game_state == "menu":
             base = (
-                f"菜单 | 已应用模型: {self.current_model_name} | 速度倍率:{self.speed_scale:.2f}x | "
-                f"最近分数:{self.last_score} | 最高分:{self.best_score}"
+                f"Menu | Loaded Model: {self.current_model_name} | Speed: {self.speed_scale:.2f}x | "
+                f"Last Score: {self.last_score} | Best Score: {self.best_score}"
             )
             self.status_var.set(base + (f"\n{extra}" if extra else ""))
             return
-        mode = "AI演示" if self.ai_mode else "手动"
-        base = f"模式:{mode} | 分数:{self.env.score} | 长度:{len(self.env.snake)} | 模型:{self.current_model_name} | 速度:{self.speed_scale:.2f}x"
+        mode = "AI Demo" if self.ai_mode else "Manual"
+        base = f"Mode: {mode} | Score: {self.env.score} | Length: {len(self.env.snake)} | Model: {self.current_model_name} | Speed: {self.speed_scale:.2f}x"
         if self.game_state == "paused":
-            base += " | 已暂停"
+            base += " | Paused"
         if self.game_state == "gameover":
             base += " | Game Over"
         self.status_var.set(base + (f" | {extra}" if extra else ""))
@@ -402,14 +402,14 @@ class SnakeGameGUI:
         menu.delete(0, "end")
         if not models:
             self.selected_model_var.set("")
-            menu.add_command(label="(无模型)", command=lambda: self.selected_model_var.set(""))
-            self.set_status("模型目录为空：请先训练并生成模型")
+            menu.add_command(label="(no models)", command=lambda: self.selected_model_var.set(""))
+            self.set_status("Model folder is empty. Train and generate a model first.")
             return
         for name in models:
             menu.add_command(label=name, command=lambda v=name: self.selected_model_var.set(v))
         if self.selected_model_var.get() not in models:
             self.selected_model_var.set(models[0])
-        self.set_status(f"可用模型: {len(models)} | 当前选择: {self.selected_model_var.get()}")
+        self.set_status(f"Available models: {len(models)} | Selected: {self.selected_model_var.get()}")
 
     def load_model(self):
         model_name = self.selected_model_var.get().strip()
@@ -419,14 +419,14 @@ class SnakeGameGUI:
                 self.current_model_name = "legacy:qtable.pkl"
                 self.current_model_schema = STATE_SCHEMA_ID
                 self.model_ready = True
-                self.set_status("已应用 legacy 模型 qtable.pkl")
+                self.set_status("Loaded legacy model qtable.pkl")
             else:
-                self.set_status("请先在下拉框选择模型")
+                self.set_status("Please select a model from the dropdown first")
             return
 
         model_path = self._model_path(model_name, ".pkl")
         if not os.path.exists(model_path):
-            self.set_status(f"模型不存在: {model_name}")
+            self.set_status(f"Model not found: {model_name}")
             return
 
         ok, msg, schema = self._check_model_schema(model_name)
@@ -438,21 +438,21 @@ class SnakeGameGUI:
         self.current_model_name = model_name
         self.current_model_schema = schema
         self.model_ready = True
-        self.set_status(f"已应用模型: {model_name} ({schema})")
+        self.set_status(f"Loaded model: {model_name} ({schema})")
 
     def show_menu(self):
         self.game_state = "menu"
         self.paused = False
         self.ai_mode = False
         self.menu_frame.pack(fill="both", expand=True, padx=6, pady=6)
-        self.set_status("请选择模式")
+        self.set_status("Please choose a mode")
 
     def hide_menu(self):
         self.menu_frame.pack_forget()
 
     def start_game(self, ai_mode):
         if ai_mode and not self.model_ready:
-            self.set_status("AI演示需要先应用模型")
+            self.set_status("Load a model before starting AI Demo")
             return
         self.hide_menu()
         self.ai_mode = ai_mode
@@ -460,14 +460,14 @@ class SnakeGameGUI:
         self.paused = False
         self.last_done_state = False
         self.env.reset()
-        self.set_status("开始游戏")
+        self.set_status("Game started")
 
     def restart_current(self):
         self.env.reset()
         self.paused = False
         self.last_done_state = False
         self.game_state = "running"
-        self.set_status("已重开")
+        self.set_status("Restarted")
 
     def return_to_menu(self):
         self.show_menu()
@@ -476,10 +476,10 @@ class SnakeGameGUI:
         if self.game_state != "running":
             return
         if self.ai_mode:
-            self.set_status("AI模式下方向键无效")
+            self.set_status("Arrow keys are disabled in AI mode")
             return
         if (dir_idx + 2) % 4 == self.env.dir_idx:
-            self.set_status("禁止立即反向")
+            self.set_status("Immediate reverse move is not allowed")
             return
         self.env.dir_idx = dir_idx
 
@@ -491,11 +491,11 @@ class SnakeGameGUI:
 
     def on_esc(self):
         if self.game_state == "running":
-            self.pause_game("按 ESC 暂停")
+            self.pause_game("Paused with ESC")
 
     def on_focus_out(self):
         if self.game_state == "running":
-            self.pause_game("窗口失焦，已自动暂停")
+            self.pause_game("Window lost focus. Game auto-paused.")
 
     def pause_game(self, reason):
         if self.popup_open:
@@ -508,27 +508,27 @@ class SnakeGameGUI:
     def resume_game(self):
         self.paused = False
         self.game_state = "running"
-        self.set_status("继续游戏")
+        self.set_status("Resumed")
 
     def set_speed(self, value):
         self.speed_scale = max(0.25, min(3.0, value))
-        self.set_status(f"速度倍率调整为 {self.speed_scale:.2f}x")
+        self.set_status(f"Speed set to {self.speed_scale:.2f}x")
 
     def show_pause_dialog(self):
         self.popup_open = True
         dlg = tk.Toplevel(self.root)
-        dlg.title("游戏暂停")
+        dlg.title("Game Paused")
         dlg.transient(self.root)
         dlg.grab_set()
         dlg.configure(bg=BG_COLOR)
 
-        tk.Label(dlg, text="游戏已暂停", fg=TEXT_COLOR, bg=BG_COLOR, font=("Arial", 14, "bold")).pack(padx=18, pady=(14, 8))
-        tk.Label(dlg, text=f"当前速度: {self.speed_scale:.2f}x", fg=TEXT_COLOR, bg=BG_COLOR).pack(pady=(0, 12))
+        tk.Label(dlg, text="Game Paused", fg=TEXT_COLOR, bg=BG_COLOR, font=("Arial", 14, "bold")).pack(padx=18, pady=(14, 8))
+        tk.Label(dlg, text=f"Current speed: {self.speed_scale:.2f}x", fg=TEXT_COLOR, bg=BG_COLOR).pack(pady=(0, 12))
 
         row = tk.Frame(dlg, bg=BG_COLOR)
         row.pack(pady=4)
-        self._styled_button(row, "减速", lambda: self.set_speed(self.speed_scale / 1.25), width=10).pack(side="left", padx=4)
-        self._styled_button(row, "加速", lambda: self.set_speed(self.speed_scale * 1.25), width=10).pack(side="left", padx=4)
+        self._styled_button(row, "Slower", lambda: self.set_speed(self.speed_scale / 1.25), width=10).pack(side="left", padx=4)
+        self._styled_button(row, "Faster", lambda: self.set_speed(self.speed_scale * 1.25), width=10).pack(side="left", padx=4)
 
         actions = tk.Frame(dlg, bg=BG_COLOR)
         actions.pack(pady=(10, 14))
@@ -539,9 +539,9 @@ class SnakeGameGUI:
             self.popup_open = False
             cb()
 
-        self._styled_button(actions, "继续", lambda: close_and(self.resume_game), width=10).pack(side="left", padx=4)
-        self._styled_button(actions, "重开", lambda: close_and(self.restart_current), width=10).pack(side="left", padx=4)
-        self._styled_button(actions, "返回菜单", lambda: close_and(self.return_to_menu), width=10).pack(side="left", padx=4)
+        self._styled_button(actions, "Resume", lambda: close_and(self.resume_game), width=10).pack(side="left", padx=4)
+        self._styled_button(actions, "Restart", lambda: close_and(self.restart_current), width=10).pack(side="left", padx=4)
+        self._styled_button(actions, "Main Menu", lambda: close_and(self.return_to_menu), width=10).pack(side="left", padx=4)
         dlg.protocol("WM_DELETE_WINDOW", lambda: close_and(self.resume_game))
 
     def show_gameover_dialog(self):
@@ -552,7 +552,7 @@ class SnakeGameGUI:
         self.popup_open = True
         self.game_state = "gameover"
         dlg = tk.Toplevel(self.root)
-        dlg.title("游戏结束")
+        dlg.title("Game Over")
         dlg.transient(self.root)
         dlg.grab_set()
         dlg.configure(bg=BG_COLOR)
@@ -560,7 +560,7 @@ class SnakeGameGUI:
         tk.Label(dlg, text="Game Over", fg=TEXT_COLOR, bg=BG_COLOR, font=("Arial", 16, "bold")).pack(padx=20, pady=(14, 8))
         tk.Label(
             dlg,
-            text=f"本局分数: {self.env.score} | 长度: {len(self.env.snake)} | 历史最高分: {self.best_score}",
+            text=f"Score: {self.env.score} | Length: {len(self.env.snake)} | Best: {self.best_score}",
             fg=TEXT_COLOR,
             bg=BG_COLOR
         ).pack(pady=(0, 12))
@@ -574,8 +574,8 @@ class SnakeGameGUI:
             self.popup_open = False
             cb()
 
-        self._styled_button(btns, "同配置重开", lambda: close_and(self.restart_current), width=12).pack(side="left", padx=4)
-        self._styled_button(btns, "返回菜单", lambda: close_and(self.return_to_menu), width=12).pack(side="left", padx=4)
+        self._styled_button(btns, "Restart", lambda: close_and(self.restart_current), width=12).pack(side="left", padx=4)
+        self._styled_button(btns, "Main Menu", lambda: close_and(self.return_to_menu), width=12).pack(side="left", padx=4)
         dlg.protocol("WM_DELETE_WINDOW", lambda: close_and(self.return_to_menu))
 
     def loop(self):
